@@ -1,0 +1,2 @@
+# No external packages needed: only the Python standard library.
+# The website (app.py) does not need tkinter. Only the old desktop window (gui.py) does.

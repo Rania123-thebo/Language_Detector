@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangX - Programming Language Detector</title>
+<meta name="description" content="Paste code or open a file and LangX tells you which programming language it is, how sure it is, and why.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232557d6'/%3E%3Ctext x='16' y='22' font-size='14' font-family='monospace' font-weight='700' fill='white' text-anchor='middle'%3E%3C/%3E%3C/text%3E%3C/svg%3E">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("langx-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="offline" class="banner" hidden>Can't reach the LangX server. Start it again with <b>python app.py</b>, then reload this page.</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#detect" aria-label="LangX home"><span class="logo">&lt;/&gt;</span>LangX</a>
+    <nav class="links" aria-label="Main">
+      <a href="#detect">Detect</a>
+      <a href="#batch">Many files</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#languages">Languages</a>
+    </nav>
+    <div class="tools"><button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme">Dark</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= DETECT ================= -->
+<section id="detect" data-page>
+  <div class="page-head">
+    <h1>Programming language detector</h1>
+    <p>Paste code or open a file. LangX names the language, shows how sure it is, and walks through its reasoning step by step.</p>
+  </div>
+
+  <div class="detect">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="grow">Source code</h2>
+        <button class="btn small" id="openBtn">Open file</button>
+        <button class="btn small" id="clearBtn">Clear</button>
+        <input type="file" id="fileInput" class="sr" aria-label="Open a code file" tabindex="-1">
+      </div>
+      <div class="editor" id="editor">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code to analyse"
+                  placeholder="Paste or type code here, or drop a file onto this box."></textarea>
+      </div>
+      <div class="hint">
+        <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> detect now</span>
+        <span id="srcLabel">Typed code</span>
+        <span id="charCount">0 characters</span>
+      </div>
+      <div class="note info" id="fileHint" hidden></div>
+      <div style="margin-top:14px">
+        <div class="sub" style="margin-bottom:6px">Try a sample</div>
+        <div class="chips" id="sampleChips"></div>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" aria-live="polite">
+      <div class="card-head"><h2 class="grow">Result</h2></div>
+      <div id="resultEmpty" class="empty"><b>Waiting for code</b>The answer appears here as soon as you type, paste or open a file.</div>
+      <div id="resultBody" hidden>
+        <div class="verdict">
+          <div class="lang-name"><i id="langDot"></i><span id="stampName">-</span></div>
+          <span class="pct" id="ringNum"></span>
+          <span class="conf" id="confBadge">High</span>
+        </div>
+        <div class="sub" id="headline" style="margin-top:4px"></div>
+        <div id="notes"></div>
+        <div class="bars" id="bars"></div>
+
+        <div class="tabs" role="tablist" id="tabs">
+          <button role="tab" aria-selected="true" data-tab="problems">Problems <span class="badge" id="issueBadge" hidden>0</span></button>
+          <button role="tab" aria-selected="false" data-tab="evidence">Why this answer</button>
+          <button role="tab" aria-selected="false" data-tab="tokens">Tokens</button>
+          <button role="tab" aria-selected="false" data-tab="clean">Cleaned code</button>
+        </div>
+        <div class="pane" id="pane"></div>
+
+        <div class="report-row">
+          <button class="btn small" id="copyBtn">Copy report</button>
+          <button class="btn small" id="txtBtn">Download .txt</button>
+          <button class="btn small" id="jsonBtn">Download .json</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pipe" id="pipeCard">
+    <div class="card-head">
+      <div class="grow"><h2>Compiler pipeline tree</h2><div class="sub">Your code moves through the same stages a compiler front end uses. The tree rebuilds itself whenever the code changes.</div></div>
+    </div>
+    <div id="pipeEmpty" class="empty"><b>No code yet</b>Type or paste something and the tree builds itself here.</div>
+    <div id="pipeBody" hidden>
+      <div class="pipe-scroll"><svg id="pipeSvg" viewBox="0 0 960 590" role="img" aria-label="Compiler pipeline tree"></svg></div>
+      <div class="pipe-controls">
+        <button class="btn small" id="pPrev" aria-label="Previous step">&lsaquo; Step</button>
+        <button class="btn small primary" id="pPlay">Play</button>
+        <button class="btn small" id="pNext" aria-label="Next step">Step &rsaquo;</button>
+        <div class="pbar" aria-hidden="true"><div id="pFill"></div></div>
+        <span class="sub" id="pStep">Step 5 / 5</span>
+      </div>
+      <div class="trace" id="pipeTrace" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BATCH ================= -->
+<section id="batch" data-page hidden>
+  <div class="page-head"><h1>Check many files</h1><p>Open several files at once. LangX reads each one by its content and compares the answer with the file extension.</p></div>
+  <label class="drop" id="batchDrop" for="batchInput">
+    <b>Drop files here or click to choose</b><div class="sub">Text files up to 1 MB each</div>
+    <input type="file" id="batchInput" class="sr" multiple>
+  </label>
+  <div class="card" style="margin-top:18px" id="batchCard" hidden>
+    <div class="card-head"><h2 class="grow">Results</h2><button class="btn small" id="batchCsv">Download CSV</button><button class="btn small" id="batchClear">Clear</button></div>
+    <div class="scroll-x"><table id="batchTable"><thead><tr><th>File</th><th>Language</th><th>Confidence</th><th>Share</th><th>Extension</th><th>Problems</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= ACCURACY ================= -->
+<section id="accuracy" data-page hidden>
+  <div class="page-head"><h1>Accuracy</h1><p>LangX is tested on the labelled files in the <code>dataset</code> folder, using the code only (no file-extension hint). Short, ambiguous snippets are included on purpose. Add your own files to <code>dataset/&lt;Language&gt;/</code> to make the test harder. The test set is small and written by the same author as the rules, so real-world accuracy may be lower.</p></div>
+  <div class="card" id="accBody"><div class="empty"><b>Ready to measure</b><button class="btn primary" id="accRun">Run the accuracy test</button></div></div>
+</section>
+
+<!-- ================= LANGUAGES ================= -->
+<section id="languages" data-page hidden>
+  <div class="page-head"><h1>Supported languages</h1><p>New languages are added by editing <code>languages.json</code>. No Python changes are needed.</p></div>
+  <div class="lang-grid" id="langGrid"></div>
+</section>
+
+</main>
+<footer><div class="wrap">LangX runs entirely on your computer. Nothing you paste leaves it.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
