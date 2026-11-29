@@ -4,6 +4,9 @@ Paste code or drop a file and LangX tells you **which language it is, how sure i
 Detects **18 languages**: C, C++, Java, Python, JavaScript, TypeScript, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, SQL, HTML, CSS, JSON, Bash.
 Works on Windows, macOS and Linux. Needs only **Python 3.8+**. Nothing to install, no internet, no tkinter.
 
+
+**🌐 Live Demo:** [https://myclinicproject.infinityfree.io/?i=1]
+
 ## Run it (website, recommended)
 - Windows: double-click `run.bat`, or in a terminal: `python app.py`
 - macOS / Linux: `./run.sh`, or `python3 app.py`
