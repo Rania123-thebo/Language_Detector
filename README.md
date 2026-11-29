@@ -5,7 +5,7 @@ Detects **18 languages**: C, C++, Java, Python, JavaScript, TypeScript, C#, Go, 
 Works on Windows, macOS and Linux. Needs only **Python 3.8+**. Nothing to install, no internet, no tkinter.
 
 
-**🌐 Live Demo:** [https://myclinicproject.infinityfree.io/?i=1]
+**🌐 Live Demo:** [https://lanuagedetect.pythonanywhere.com]
 
 ## Run it (website, recommended)
 - Windows: double-click `run.bat`, or in a terminal: `python app.py`
